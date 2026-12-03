@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import Home from "../../components/Home.astro";
+import { ui } from "../../data/content";
+const lang = "fr";
+---
+
+<Base lang={lang} title={ui.metaTitle[lang]} description={ui.metaDescription[lang]} path="/">
+  <Home lang={lang} />
+</Base>

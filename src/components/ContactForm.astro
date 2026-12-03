@@ -1,0 +1,87 @@
+---
+import { profile, ui, type Lang } from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const field =
+  "mt-1.5 w-full rounded-md border border-line bg-bg px-3 py-2 text-sm outline-none placeholder:text-muted/60 focus:border-accent";
+---
+
+<form
+  id="contact-form"
+  action="/api/contact"
+  method="post"
+  class="space-y-4 rounded-xl border border-line bg-bg p-6"
+  data-sending={ui.formSending[lang]}
+>
+  <input type="hidden" name="lang" value={lang} />
+  <input type="hidden" name="t" value="" />
+  <!-- Trampa para bots: los humanos no la ven -->
+  <div class="hidden" aria-hidden="true">
+    <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="block text-sm">
+      <span class="font-mono text-xs text-muted">{ui.formName[lang]}</span>
+      <input name="name" required maxlength="100" autocomplete="name" class={field} />
+    </label>
+    <label class="block text-sm">
+      <span class="font-mono text-xs text-muted">{ui.formEmail[lang]}</span>
+      <input name="email" type="email" required maxlength="200" autocomplete="email" class={field} />
+    </label>
+  </div>
+  <label class="block text-sm">
+    <span class="font-mono text-xs text-muted">{ui.formMessage[lang]}</span>
+    <textarea name="message" required minlength="10" maxlength="5000" rows="6" class={field}></textarea>
+  </label>
+  <div class="flex flex-wrap items-center gap-4">
+    <button
+      type="submit"
+      class="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:opacity-90 disabled:opacity-60"
+    >
+      {ui.formSend[lang]}
+    </button>
+    <p data-status role="status" aria-live="polite" class="text-sm"></p>
+  </div>
+  <p data-ok class="hidden rounded-md border border-accent/40 bg-accent/10 px-3 py-2 text-sm">{ui.formOk[lang]}</p>
+  <p data-error class="hidden text-sm text-red-400">
+    {ui.formError[lang]} <a class="underline" href={`mailto:${profile.email}`}>{profile.email}</a>.
+  </p>
+</form>
+
+<script>
+  const form = document.getElementById("contact-form") as HTMLFormElement | null;
+  if (form) {
+    const started = Date.now();
+    const t = form.elements.namedItem("t") as HTMLInputElement;
+    const button = form.querySelector("button")!;
+    const label = button.textContent;
+    const ok = form.querySelector<HTMLElement>("[data-ok]")!;
+    const err = form.querySelector<HTMLElement>("[data-error]")!;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      t.value = String(Date.now() - started);
+      ok.classList.add("hidden");
+      err.classList.add("hidden");
+      button.disabled = true;
+      button.textContent = form.dataset.sending ?? "…";
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: new FormData(form),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        ok.classList.remove("hidden");
+      } catch {
+        err.classList.remove("hidden");
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
+    });
+  }
+</script>

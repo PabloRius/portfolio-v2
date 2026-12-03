@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import CV from "../../components/CV.astro";
+import { profile, ui } from "../../data/content";
+const lang = "en";
+---
+
+<Base lang={lang} title={ui.cvTitle[lang]} description={`CV · ${profile.name} · ${profile.role[lang]}`} path="/cv">
+  <CV lang={lang} />
+</Base>

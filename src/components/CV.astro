@@ -1,0 +1,174 @@
+---
+/**
+ * CV en una hoja A4. La misma página se ve en /cv y se exporta a PDF con
+ * `npm run cv` (scripts/cv-pdf.mjs).
+ */
+import { SITE, education, jobs, languages, profile, projects, skills, ui, cvFile, type Lang } from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const site = SITE.replace(/^https:\/\/(www\.)?/, "");
+const pickedProjects = projects.filter((p) => ["la-necroporra", "neigh-app", "trackers"].includes(p.slug));
+---
+
+<div class="cv-toolbar mx-auto flex max-w-[210mm] items-center justify-between px-2 py-4 font-mono text-xs text-muted print:hidden">
+  <a href={lang === "en" ? "/" : `/${lang}/`} class="hover:text-fg">← {site}</a>
+  <a href={cvFile(lang)} class="rounded border border-line px-3 py-1.5 hover:text-fg" download>{ui.ctaCv[lang]}</a>
+</div>
+
+<article class="cv">
+  <header class="flex items-start justify-between gap-6 border-b border-[#d4d4d8] pb-4">
+    <div>
+      <h1 class="text-[22pt] leading-tight font-semibold tracking-tight">{profile.name}</h1>
+      <p class="mt-0.5 font-mono text-[9.5pt] text-[#15803d]">{profile.role[lang]}</p>
+    </div>
+    <ul class="text-right font-mono text-[8.5pt] leading-[1.55] text-[#52525b]">
+      <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+      <li><a href={SITE}>{site}</a></li>
+      <li><a href={profile.github}>github.com/PabloRius</a></li>
+      <li><a href={profile.linkedin}>linkedin.com/in/pablo-rius</a></li>
+    </ul>
+  </header>
+
+  <section>
+    <h2>{ui.cvProfile[lang]}</h2>
+    <p class="text-[9.5pt] leading-[1.5]">{profile.intro[lang]}</p>
+  </section>
+
+  <section>
+    <h2>{ui.cvExperience[lang]}</h2>
+    {
+      jobs.map((j, i) => (
+        <div class="entry">
+          <div class="flex items-baseline justify-between gap-4">
+            <h3>
+              {j.company} <span class="font-normal text-[#52525b]">· {j.title[lang]}</span>
+            </h3>
+            <p class="shrink-0 font-mono text-[8pt] text-[#52525b]">{j.dates[lang]}</p>
+          </div>
+          <p class="text-[8pt] text-[#71717a]">{j.location[lang]}</p>
+          <ul>
+            {(i === 0 ? j.bullets[lang] : j.bullets[lang].slice(0, 2)).map((b) => (
+              <li>{b}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+
+  <section>
+    <h2>{ui.cvProjects[lang]}</h2>
+    {
+      pickedProjects.map((p) => (
+        <div class="entry">
+          <div class="flex items-baseline justify-between gap-4">
+            <h3>
+              {p.name} <span class="font-normal text-[#52525b]">· {p.tagline[lang]}</span>
+            </h3>
+            <p class="shrink-0 font-mono text-[8pt] text-[#52525b]">{p.url ? new URL(p.url).host.replace(/^www\./, "") : p.year}</p>
+          </div>
+          <ul>
+            <li>{p.highlights[lang][0]}</li>
+          </ul>
+          <p class="mt-0.5 font-mono text-[7.5pt] text-[#71717a]">{p.stack.join(" · ")}</p>
+        </div>
+      ))
+    }
+  </section>
+
+  <div class="grid grid-cols-[1.15fr_1fr] gap-8">
+    <section>
+      <h2>{ui.educationTitle[lang]}</h2>
+      {
+        education.map((e) => (
+          <div class="mb-1.5">
+            <div class="flex items-baseline justify-between gap-3">
+              <h3>{e.school}</h3>
+              <p class="shrink-0 font-mono text-[8pt] text-[#52525b]">{e.dates}</p>
+            </div>
+            <p class="text-[8.5pt] text-[#52525b]">{e.degree[lang]}</p>
+          </div>
+        ))
+      }
+    </section>
+    <section>
+      <h2>{ui.cvSkills[lang]}</h2>
+      {
+        skills.map((s) => (
+          <p class="mb-1 text-[8.5pt] leading-[1.45]">
+            <span class="font-medium">{s.group[lang]}:</span> <span class="text-[#3f3f46]">{s.items.join(", ")}</span>
+          </p>
+        ))
+      }
+      <p class="mt-2 text-[8.5pt]">
+        <span class="font-medium">{ui.languagesTitle[lang]}:</span>{" "}
+        <span class="text-[#3f3f46]">{languages.map((l) => `${l.name[lang]} (${l.level[lang].toLowerCase()})`).join(", ")}</span>
+      </p>
+    </section>
+  </div>
+</article>
+
+<style is:global>
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  .cv {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 2rem;
+    padding: 14mm 15mm;
+    background: #fff;
+    color: #18181b;
+    font-size: 9pt;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .cv section {
+    margin-top: 4.5mm;
+  }
+  .cv h2 {
+    font-family: var(--font-mono);
+    font-size: 8pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #15803d;
+    border-bottom: 1px solid #e4e4e7;
+    padding-bottom: 1mm;
+    margin-bottom: 2mm;
+  }
+  .cv h3 {
+    font-size: 9.5pt;
+    font-weight: 600;
+  }
+  .cv .entry {
+    margin-bottom: 2.6mm;
+  }
+  .cv .entry ul li {
+    position: relative;
+    padding-left: 3.5mm;
+    margin-top: 0.8mm;
+    line-height: 1.42;
+  }
+  .cv .entry ul li::before {
+    content: "";
+    position: absolute;
+    left: 0.5mm;
+    top: 0.62em;
+    width: 1.2mm;
+    height: 1px;
+    background: #15803d;
+  }
+  @media print {
+    html,
+    body {
+      background: #fff !important;
+    }
+    .cv {
+      margin: 0;
+      box-shadow: none;
+    }
+  }
+</style>

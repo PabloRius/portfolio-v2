@@ -1,0 +1,63 @@
+---
+import "../styles/global.css";
+import Analytics from "@vercel/analytics/astro";
+import SpeedInsights from "@vercel/speed-insights/astro";
+import { LANGS, SITE, profile, type Lang } from "../data/content";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** ruta sin prefijo de idioma, p. ej. "/" o "/cv" */
+  path: string;
+  noindex?: boolean;
+}
+const { lang, title, description, path, noindex } = Astro.props;
+const urlFor = (l: Lang) => new URL((l === "en" ? "" : `/${l}`) + path, SITE).href;
+const canonical = urlFor(lang);
+const ogLocale = { en: "en_GB", es: "es_ES", fr: "fr_FR" }[lang];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  url: SITE,
+  jobTitle: profile.role[lang],
+  worksFor: { "@type": "Organization", name: "ComexSoft" },
+  alumniOf: ["Universidad Carlos III de Madrid", "Kingston University"],
+  sameAs: [profile.github, profile.linkedin],
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={urlFor(l)} />)}
+    <link rel="alternate" hreflang="x-default" href={urlFor("en")} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/og.png", SITE).href} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="min-h-dvh">
+    <slot />
+    <Analytics />
+    <SpeedInsights />
+  </body>
+</html>

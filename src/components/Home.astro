@@ -1,0 +1,303 @@
+---
+import Header from "./Header.astro";
+import ContactForm from "./ContactForm.astro";
+import {
+  STATUS_LABEL,
+  cvFile,
+  education,
+  jobs,
+  languages,
+  profile,
+  projects,
+  skills,
+  stats,
+  ui,
+  type Lang,
+} from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const featured = projects.find((p) => p.featured)!;
+const others = projects.filter((p) => !p.featured);
+const host = (u: string) => new URL(u).host.replace(/^www\./, "");
+const statusDot = { live: "bg-accent", building: "bg-amber-400", personal: "bg-sky-400" } as const;
+---
+
+<Header lang={lang} />
+
+<main>
+  <!-- HERO -->
+  <section class="relative overflow-hidden">
+    <div class="grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-5xl gap-10 px-5 pt-16 pb-14 sm:pt-24 md:grid-cols-[1fr_auto] md:items-center">
+      <div>
+        <p class="kicker">$ whoami</p>
+        <h1 class="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{profile.name}</h1>
+        <p class="mt-2 font-mono text-sm text-muted">{profile.role[lang]}</p>
+        <p class="cursor mt-6 max-w-xl text-xl leading-snug text-balance sm:text-2xl">{profile.headline[lang]}</p>
+        <p class="mt-4 max-w-xl leading-relaxed text-muted">{profile.intro[lang]}</p>
+
+        <p class="mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs">
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-accent"></span>
+          </span>
+          <span class="text-muted">{ui.now[lang]}:</span>
+          <span>{profile.now[lang]}</span>
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3 text-sm">
+          <a href="#contact" class="rounded-md bg-accent px-4 py-2 font-medium text-accent-fg hover:opacity-90">
+            {ui.ctaContact[lang]}
+          </a>
+          <a href={cvFile(lang)} class="rounded-md border border-line px-4 py-2 hover:border-muted" download>
+            {ui.ctaCv[lang]} <span class="font-mono text-xs text-muted">.pdf</span>
+          </a>
+          <a href={profile.github} class="px-2 py-2 text-muted hover:text-fg" rel="me noopener" target="_blank">GitHub ↗</a>
+          <a href={profile.linkedin} class="px-2 py-2 text-muted hover:text-fg" rel="me noopener" target="_blank">LinkedIn ↗</a>
+        </div>
+      </div>
+
+      <div class="order-first md:order-none">
+        {
+          profile.photo ? (
+            <img
+              src={profile.photo}
+              alt={profile.name}
+              width="224"
+              height="224"
+              class="h-28 w-28 rounded-2xl border border-line object-cover md:h-56 md:w-56"
+            />
+          ) : (
+            <div
+              class="grid h-28 w-28 place-items-center rounded-2xl border border-line bg-surface font-mono text-3xl font-semibold text-accent md:h-56 md:w-56 md:text-6xl"
+              aria-hidden="true"
+            >
+              PG
+            </div>
+          )
+        }
+      </div>
+    </div>
+
+    <dl class="relative mx-auto grid max-w-5xl grid-cols-2 border-y border-line sm:grid-cols-4">
+      {
+        stats.map((s, i) => (
+          <div class:list={["px-5 py-5", i % 2 === 1 && "border-l border-line", i >= 2 && "border-t border-line sm:border-t-0", i === 2 && "sm:border-l"]}>
+            <dt class="sr-only">{s.label[lang]}</dt>
+            <dd class="font-mono text-2xl font-semibold text-fg">{s.value}</dd>
+            <dd class="mt-1 text-xs text-muted">{s.label[lang]}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <!-- EXPERIENCIA -->
+  <section id="work" class="mx-auto max-w-5xl px-5 py-20">
+    <p class="kicker">01 / {ui.workTitle[lang].toLowerCase()}</p>
+    <h2 class="mt-2 text-3xl font-semibold tracking-tight">{ui.workTitle[lang]}</h2>
+    <ol class="mt-10 space-y-12 border-l border-line">
+      {
+        jobs.map((j, i) => (
+          <li class="relative pl-7">
+            <span
+              class:list={[
+                "absolute top-1.5 -left-[5px] h-[9px] w-[9px] rounded-full border",
+                i === 0 ? "border-accent bg-accent" : "border-muted bg-bg",
+              ]}
+              aria-hidden="true"
+            />
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 class="text-lg font-semibold">
+                {j.company} <span class="font-normal text-muted">· {j.title[lang]}</span>
+              </h3>
+              <p class="font-mono text-xs text-muted">{j.dates[lang]}</p>
+            </div>
+            <p class="mt-0.5 text-xs text-muted">{j.location[lang]}</p>
+            <p class="mt-3 max-w-3xl leading-relaxed">{j.summary[lang]}</p>
+            <ul class="mt-3 max-w-3xl space-y-2 text-sm leading-relaxed text-muted">
+              {j.bullets[lang].map((b) => (
+                <li class="flex gap-3">
+                  <span class="mt-[0.55em] h-1 w-1 shrink-0 bg-accent" aria-hidden="true" />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+            <ul class="mt-4 flex flex-wrap gap-1.5">
+              {j.stack.map((s) => (
+                <li class="rounded border border-line px-2 py-0.5 font-mono text-[11px] text-muted">{s}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- PROYECTOS -->
+  <section id="projects" class="border-t border-line bg-surface/40">
+    <div class="mx-auto max-w-5xl px-5 py-20">
+      <p class="kicker">02 / {ui.navProjects[lang].toLowerCase()}</p>
+      <h2 class="mt-2 text-3xl font-semibold tracking-tight">{ui.projectsTitle[lang]}</h2>
+      <p class="mt-3 max-w-2xl text-muted">{ui.projectsIntro[lang]}</p>
+
+      <!-- Destacado -->
+      <article class="mt-10 overflow-hidden rounded-xl border border-line bg-bg md:grid md:grid-cols-[1.1fr_1fr]">
+        {
+          featured.image && (
+            <a href={featured.url} target="_blank" rel="noopener" class="block border-b border-line bg-surface md:border-r md:border-b-0">
+              <img
+                src={featured.image}
+                alt={featured.name}
+                width="1200"
+                height="630"
+                loading="lazy"
+                class="aspect-[1200/630] h-full w-full object-cover object-left-top md:aspect-auto"
+              />
+            </a>
+          )
+        }
+        <div class="p-6 sm:p-8">
+          <div class="flex items-center gap-2 font-mono text-xs text-muted">
+            <span class:list={["h-2 w-2 rounded-full", statusDot[featured.status]]} />
+            {STATUS_LABEL[featured.status][lang]} · {featured.year}
+          </div>
+          <h3 class="mt-3 text-2xl font-semibold">{featured.name}</h3>
+          <p class="mt-1 text-accent">{featured.tagline[lang]}</p>
+          <p class="mt-4 text-sm leading-relaxed text-muted">{featured.description[lang]}</p>
+          <ul class="mt-4 space-y-2 text-sm leading-relaxed">
+            {featured.highlights[lang].map((h) => (
+              <li class="flex gap-3">
+                <span class="font-mono text-accent" aria-hidden="true">›</span>
+                <span>{h}</span>
+              </li>
+            ))}
+          </ul>
+          <ul class="mt-5 flex flex-wrap gap-1.5">
+            {featured.stack.map((s) => (
+              <li class="rounded border border-line px-2 py-0.5 font-mono text-[11px] text-muted">{s}</li>
+            ))}
+          </ul>
+          <div class="mt-6 flex gap-4 text-sm">
+            {featured.url && (
+              <a href={featured.url} target="_blank" rel="noopener" class="font-medium text-accent hover:underline">
+                {host(featured.url)} ↗
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+
+      <!-- Resto -->
+      <div class="mt-6 grid gap-6 sm:grid-cols-2">
+        {
+          others.map((p) => (
+            <article class="flex flex-col rounded-xl border border-line bg-bg p-6">
+              <div class="flex items-center justify-between gap-3 font-mono text-xs text-muted">
+                <span class="flex items-center gap-2">
+                  <span class:list={["h-2 w-2 rounded-full", statusDot[p.status]]} />
+                  {STATUS_LABEL[p.status][lang]}
+                </span>
+                <span>{p.year}</span>
+              </div>
+              <h3 class="mt-3 text-lg font-semibold">{p.name}</h3>
+              <p class="mt-1 text-sm text-accent">{p.tagline[lang]}</p>
+              <p class="mt-3 text-sm leading-relaxed text-muted">{p.description[lang]}</p>
+              <ul class="mt-3 space-y-1.5 text-sm leading-relaxed">
+                {p.highlights[lang].map((h) => (
+                  <li class="flex gap-3">
+                    <span class="font-mono text-accent" aria-hidden="true">›</span>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+              <ul class="mt-auto flex flex-wrap gap-1.5 pt-5">
+                {p.stack.map((s) => (
+                  <li class="rounded border border-line px-2 py-0.5 font-mono text-[11px] text-muted">{s}</li>
+                ))}
+              </ul>
+              {p.url && (
+                <a href={p.url} target="_blank" rel="noopener" class="mt-4 text-sm text-accent hover:underline">
+                  {host(p.url)} ↗
+                </a>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMACIÓN + HERRAMIENTAS -->
+  <section class="border-t border-line">
+    <div class="mx-auto grid max-w-5xl gap-14 px-5 py-20 md:grid-cols-2">
+      <div>
+        <p class="kicker">03 / {ui.educationTitle[lang].toLowerCase()}</p>
+        <h2 class="mt-2 text-2xl font-semibold tracking-tight">{ui.educationTitle[lang]}</h2>
+        <ul class="mt-6 space-y-5">
+          {
+            education.map((e) => (
+              <li>
+                <div class="flex items-baseline justify-between gap-4">
+                  <p class="font-medium">{e.school}</p>
+                  <p class="shrink-0 font-mono text-xs text-muted">{e.dates}</p>
+                </div>
+                <p class="text-sm text-muted">
+                  {e.degree[lang]} · {e.location[lang]}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+        <h3 class="mt-10 font-mono text-xs text-muted">{ui.languagesTitle[lang]}</h3>
+        <p class="mt-2 text-sm">
+          {languages.map((l) => `${l.name[lang]} (${l.level[lang].toLowerCase()})`).join(" · ")}
+        </p>
+      </div>
+      <div>
+        <p class="kicker">04 / {ui.skillsTitle[lang].toLowerCase()}</p>
+        <h2 class="mt-2 text-2xl font-semibold tracking-tight">{ui.skillsTitle[lang]}</h2>
+        <dl class="mt-6 space-y-5">
+          {
+            skills.map((s) => (
+              <div>
+                <dt class="font-mono text-xs text-muted">{s.group[lang]}</dt>
+                <dd class="mt-2 flex flex-wrap gap-1.5">
+                  {s.items.map((it) => (
+                    <span class="rounded border border-line bg-surface px-2 py-0.5 text-sm">{it}</span>
+                  ))}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contact" class="border-t border-line bg-surface/40">
+    <div class="mx-auto grid max-w-5xl gap-10 px-5 py-20 md:grid-cols-[1fr_1.3fr]">
+      <div>
+        <p class="kicker">05 / {ui.navContact[lang].toLowerCase()}</p>
+        <h2 class="mt-2 text-3xl font-semibold tracking-tight">{ui.contactTitle[lang]}</h2>
+        <p class="mt-3 text-muted">{ui.contactIntro[lang]}</p>
+        <p class="mt-6 text-sm text-muted">
+          {ui.orEmail[lang]}<br />
+          <a href={`mailto:${profile.email}`} class="font-mono text-fg hover:text-accent">{profile.email}</a>
+        </p>
+      </div>
+      <ContactForm lang={lang} />
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-line">
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-8 font-mono text-xs text-muted">
+    <p>© {new Date().getFullYear()} {profile.name}</p>
+    <p>{ui.footer[lang]}</p>
+  </div>
+</footer>
