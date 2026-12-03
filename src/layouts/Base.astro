@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import Analytics from "@vercel/analytics/astro";
 import SpeedInsights from "@vercel/speed-insights/astro";
-import { LANGS, SITE, profile, type Lang } from "../data/content";
+import { LANGS, SITE, profile, projects, skills, type Lang } from "../data/content";
 
 interface Props {
   lang: Lang;
@@ -17,15 +17,38 @@ const urlFor = (l: Lang) => new URL((l === "en" ? "" : `/${l}`) + path, SITE).hr
 const canonical = urlFor(lang);
 const ogLocale = { en: "en_GB", es: "es_ES", fr: "fr_FR" }[lang];
 
-const jsonLd = {
-  "@context": "https://schema.org",
+const person = {
   "@type": "Person",
+  "@id": `${SITE}/#person`,
   name: profile.name,
   url: SITE,
+  image: new URL("/photo.jpg", SITE).href,
   jobTitle: profile.role[lang],
+  description: profile.intro[lang],
+  email: `mailto:${profile.email}`,
   worksFor: { "@type": "Organization", name: "ComexSoft" },
-  alumniOf: ["Universidad Carlos III de Madrid", "Kingston University"],
+  alumniOf: [
+    { "@type": "CollegeOrUniversity", name: "Universidad Carlos III de Madrid" },
+    { "@type": "CollegeOrUniversity", name: "Kingston University" },
+  ],
+  knowsAbout: ["Web scraping", "Data pipelines", ...skills.flatMap((s) => s.items)],
+  knowsLanguage: ["es", "en"],
   sameAs: [profile.github, profile.linkedin],
+};
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "ProfilePage", "@id": `${canonical}#page`, url: canonical, inLanguage: lang, mainEntity: { "@id": person["@id"] } },
+    person,
+    ...projects.map((p) => ({
+      "@type": p.url ? "WebApplication" : "SoftwareSourceCode",
+      name: p.name,
+      description: p.tagline[lang],
+      ...(p.url ? { url: p.url, applicationCategory: "GameApplication", operatingSystem: "Web" } : {}),
+      author: { "@id": person["@id"] },
+      keywords: p.stack.join(", "),
+    })),
+  ],
 };
 ---
 
@@ -50,6 +73,12 @@ const jsonLd = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL("/og.png", SITE).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${profile.name} · ${profile.role[lang]}`} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="me" href={profile.github} />
+    <link rel="me" href={profile.linkedin} />
     <meta property="og:locale" content={ogLocale} />
     <meta name="twitter:card" content="summary_large_image" />
 

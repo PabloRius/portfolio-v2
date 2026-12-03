@@ -2,6 +2,7 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import vercel from "@astrojs/vercel";
+import sitemap from "@astrojs/sitemap";
 
 // https://astro.build/config
 export default defineConfig({
@@ -9,6 +10,12 @@ export default defineConfig({
   output: "static",
   adapter: vercel({ webAnalytics: { enabled: false } }),
   trailingSlash: "ignore",
+  integrations: [
+    sitemap({
+      i18n: { defaultLocale: "en", locales: { en: "en", es: "es", fr: "fr" } },
+      filter: (page) => !page.includes("/api/"),
+    }),
+  ],
   i18n: {
     locales: ["en", "es", "fr"],
     defaultLocale: "en",

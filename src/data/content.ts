@@ -14,8 +14,8 @@ export const profile = {
   email: "pablogrius@gmail.com",
   github: "https://github.com/PabloRius",
   linkedin: "https://www.linkedin.com/in/pablo-rius",
-  /** Pon aquí la ruta de la foto (p. ej. "/photo.jpg" en /public) cuando la tengas */
-  photo: null as string | null,
+  /** Foto del hero (en /public). Hay también /photo.jpg para OG y JSON-LD */
+  photo: "/photo.webp" as string | null,
   role: {
     en: "Data & Automation Engineer",
     es: "Ingeniero de Datos y Automatización",
