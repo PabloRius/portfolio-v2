@@ -472,6 +472,16 @@ export const ui = {
   cvSkills: { en: "Skills", es: "Habilidades", fr: "Compétences" },
   cvPrint: { en: "Print / save as PDF", es: "Imprimir / guardar como PDF", fr: "Imprimer / enregistrer en PDF" },
   cvTitle: { en: "CV · Pablo García Rius", es: "CV · Pablo García Rius", fr: "CV · Pablo García Rius" },
+  readStory: { en: "Read the story", es: "Leer la historia", fr: "Lire l'histoire" },
+  backToProjects: { en: "All projects", es: "Todos los proyectos", fr: "Tous les projets" },
+  stackTitle: { en: "Stack", es: "Tecnologías", fr: "Technologies" },
+  linksTitle: { en: "Links", es: "Enlaces", fr: "Liens" },
+  moreProjects: { en: "More projects", es: "Más proyectos", fr: "Autres projets" },
+  projectCta: {
+    en: "Want to talk about this project or something similar?",
+    es: "¿Quieres hablar de este proyecto o de algo parecido?",
+    fr: "Envie de parler de ce projet ou d'un projet similaire ?",
+  },
   footer: { en: "Built with Astro. Hosted on Vercel.", es: "Hecho con Astro. Alojado en Vercel.", fr: "Fait avec Astro. Hébergé sur Vercel." },
   metaTitle: {
     en: "Pablo García Rius · Data & Automation Engineer",
@@ -486,4 +496,5 @@ export const ui = {
 } satisfies Record<string, L>;
 
 export const cvFile = (lang: Lang) => `/cv/pablo-garcia-rius-cv-${lang}.pdf`;
+export const projectPath = (lang: Lang, slug: string) => pathFor(lang, `/projects/${slug}/`);
 export const pathFor = (lang: Lang, path = "/") => (lang === "en" ? path : `/${lang}${path === "/" ? "/" : path}`);

@@ -12,6 +12,7 @@ import {
   skills,
   stats,
   ui,
+  projectPath,
   type Lang,
 } from "../data/content";
 
@@ -166,7 +167,7 @@ const statusDot = { live: "bg-accent", building: "bg-amber-400", personal: "bg-s
             <span class:list={["h-2 w-2 rounded-full", statusDot[featured.status]]} />
             {STATUS_LABEL[featured.status][lang]} · {featured.year}
           </div>
-          <h3 class="mt-3 text-2xl font-semibold">{featured.name}</h3>
+          <h3 class="mt-3 text-2xl font-semibold"><a href={projectPath(lang, featured.slug)} class="hover:text-accent">{featured.name}</a></h3>
           <p class="mt-1 text-accent">{featured.tagline[lang]}</p>
           <p class="mt-4 text-sm leading-relaxed text-muted">{featured.description[lang]}</p>
           <ul class="mt-4 space-y-2 text-sm leading-relaxed">
@@ -182,7 +183,8 @@ const statusDot = { live: "bg-accent", building: "bg-amber-400", personal: "bg-s
               <li class="rounded border border-line px-2 py-0.5 font-mono text-[11px] text-muted">{s}</li>
             ))}
           </ul>
-          <div class="mt-6 flex gap-4 text-sm">
+          <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <a href={projectPath(lang, featured.slug)} class="font-medium hover:text-accent">{ui.readStory[lang]} →</a>
             {featured.url && (
               <a href={featured.url} target="_blank" rel="noopener" class="font-medium text-accent hover:underline">
                 {host(featured.url)} ↗
@@ -204,7 +206,7 @@ const statusDot = { live: "bg-accent", building: "bg-amber-400", personal: "bg-s
                 </span>
                 <span>{p.year}</span>
               </div>
-              <h3 class="mt-3 text-lg font-semibold">{p.name}</h3>
+              <h3 class="mt-3 text-lg font-semibold"><a href={projectPath(lang, p.slug)} class="hover:text-accent">{p.name}</a></h3>
               <p class="mt-1 text-sm text-accent">{p.tagline[lang]}</p>
               <p class="mt-3 text-sm leading-relaxed text-muted">{p.description[lang]}</p>
               <ul class="mt-3 space-y-1.5 text-sm leading-relaxed">
@@ -220,11 +222,9 @@ const statusDot = { live: "bg-accent", building: "bg-amber-400", personal: "bg-s
                   <li class="rounded border border-line px-2 py-0.5 font-mono text-[11px] text-muted">{s}</li>
                 ))}
               </ul>
-              {p.url && (
-                <a href={p.url} target="_blank" rel="noopener" class="mt-4 text-sm text-accent hover:underline">
-                  {host(p.url)} ↗
-                </a>
-              )}
+              <a href={projectPath(lang, p.slug)} class="mt-4 text-sm font-medium hover:text-accent">
+                {ui.readStory[lang]} →
+              </a>
             </article>
           ))
         }

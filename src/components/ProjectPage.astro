@@ -1,0 +1,126 @@
+---
+import Header from "./Header.astro";
+import { STATUS_LABEL, pathFor, profile, projectPath, projects, ui, type Lang, type Project } from "../data/content";
+import { caseStudies } from "../data/case-studies";
+
+interface Props {
+  lang: Lang;
+  project: Project;
+}
+const { lang, project: p } = Astro.props;
+const story = caseStudies[p.slug];
+const home = pathFor(lang);
+const others = projects.filter((o) => o.slug !== p.slug);
+const host = (u: string) => new URL(u).host.replace(/^www\./, "");
+const statusDot = { live: "bg-accent", building: "bg-amber-400", personal: "bg-sky-400" } as const;
+---
+
+<Header lang={lang} path={`/projects/${p.slug}/`} />
+
+<main>
+  <article class="mx-auto max-w-3xl px-5 pt-12 pb-20 sm:pt-16">
+    <nav class="font-mono text-xs text-muted" aria-label="Breadcrumb">
+      <a href={home} class="hover:text-fg">~</a>
+      <span class="px-1">/</span>
+      <a href={`${home}#projects`} class="hover:text-fg">{ui.navProjects[lang].toLowerCase()}</a>
+      <span class="px-1">/</span>
+      <span class="text-accent">{p.slug}</span>
+    </nav>
+
+    <div class="mt-8 flex items-center gap-2 font-mono text-xs text-muted">
+      <span class:list={["h-2 w-2 rounded-full", statusDot[p.status]]}></span>
+      {STATUS_LABEL[p.status][lang]} · {p.year}
+    </div>
+    <h1 class="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{p.name}</h1>
+    <p class="mt-3 text-xl leading-snug text-accent text-balance">{p.tagline[lang]}</p>
+    <p class="mt-6 text-lg leading-relaxed text-muted">{p.description[lang]}</p>
+
+    <dl class="mt-8 grid gap-6 border-y border-line py-6 sm:grid-cols-[2fr_1fr]">
+      <div>
+        <dt class="font-mono text-xs text-muted">{ui.stackTitle[lang]}</dt>
+        <dd class="mt-2 flex flex-wrap gap-1.5">
+          {p.stack.map((s) => <span class="rounded border border-line bg-surface px-2 py-0.5 text-sm">{s}</span>)}
+        </dd>
+      </div>
+      {
+        p.url && (
+          <div>
+            <dt class="font-mono text-xs text-muted">{ui.linksTitle[lang]}</dt>
+            <dd class="mt-2">
+              <a href={p.url} target="_blank" rel="noopener" class="text-accent hover:underline">
+                {host(p.url)} ↗
+              </a>
+            </dd>
+          </div>
+        )
+      }
+    </dl>
+
+    {
+      p.image && (
+        <a href={p.url} target="_blank" rel="noopener" class="mt-10 block overflow-hidden rounded-xl border border-line">
+          <img src={p.image} alt={p.name} width="1200" height="630" class="w-full" loading="lazy" />
+        </a>
+      )
+    }
+
+    <div class="mt-4">
+      {
+        story?.sections.map((s) => (
+          <section class="mt-12">
+            <h2 class="text-2xl font-semibold tracking-tight">{s.title[lang]}</h2>
+            {s.body[lang].map((para) => (
+              <p class="mt-4 text-[1.05rem] leading-[1.75] text-fg/90">{para}</p>
+            ))}
+          </section>
+        ))
+      }
+    </div>
+
+    <section class="mt-12 rounded-xl border border-line bg-surface p-6">
+      <h2 class="font-mono text-xs text-accent">$ highlights</h2>
+      <ul class="mt-3 space-y-2 text-sm leading-relaxed">
+        {
+          p.highlights[lang].map((h) => (
+            <li class="flex gap-3">
+              <span class="font-mono text-accent" aria-hidden="true">›</span>
+              <span>{h}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-8">
+      <p class="text-muted">{ui.projectCta[lang]}</p>
+      <a href={`${home}#contact`} class="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:opacity-90">
+        {ui.ctaContact[lang]}
+      </a>
+    </div>
+  </article>
+
+  <section class="border-t border-line bg-surface/40">
+    <div class="mx-auto max-w-5xl px-5 py-14">
+      <h2 class="font-mono text-xs text-muted">{ui.moreProjects[lang]}</h2>
+      <ul class="mt-5 grid gap-4 sm:grid-cols-2">
+        {
+          others.map((o) => (
+            <li>
+              <a href={projectPath(lang, o.slug)} class="group block rounded-xl border border-line bg-bg p-5 hover:border-muted">
+                <p class="font-semibold group-hover:text-accent">{o.name} →</p>
+                <p class="mt-1 text-sm text-muted">{o.tagline[lang]}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-line">
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-8 font-mono text-xs text-muted">
+    <p>© {new Date().getFullYear()} {profile.name}</p>
+    <a href={home} class="hover:text-fg">pablogrius.com</a>
+  </div>
+</footer>

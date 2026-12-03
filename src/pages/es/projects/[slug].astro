@@ -1,0 +1,48 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ProjectPage from "../../../components/ProjectPage.astro";
+import { SITE, pathFor, projectPath, projects, ui, type Project } from "../../../data/content";
+import { caseStudies } from "../../../data/case-studies";
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+const lang = "es";
+const { project } = Astro.props as { project: Project };
+const story = caseStudies[project.slug];
+const url = new URL(projectPath(lang, project.slug), SITE).href;
+const schema = [
+  {
+    "@type": "TechArticle",
+    "@id": `${url}#article`,
+    headline: story.seoTitle[lang],
+    description: story.seoDescription[lang],
+    url,
+    inLanguage: lang,
+    image: new URL(project.image ?? "/og.png", SITE).href,
+    author: { "@id": `${SITE}/#person` },
+    about: { "@type": "SoftwareApplication", name: project.name, ...(project.url ? { url: project.url } : {}) },
+    keywords: project.stack.join(", "),
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Pablo García Rius", item: new URL(pathFor(lang), SITE).href },
+      { "@type": "ListItem", position: 2, name: ui.navProjects[lang], item: new URL(pathFor(lang), SITE).href + "#projects" },
+      { "@type": "ListItem", position: 3, name: project.name, item: url },
+    ],
+  },
+];
+---
+
+<Base
+  lang={lang}
+  title={story.seoTitle[lang]}
+  description={story.seoDescription[lang]}
+  path={`/projects/${project.slug}/`}
+  image={project.image}
+  schema={schema}
+>
+  <ProjectPage lang={lang} project={project} />
+</Base>
